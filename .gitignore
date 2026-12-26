@@ -1,0 +1,5 @@
+# local cache / logs / binaries
+*.log
+*.orig
+*.exe
+*.bin
