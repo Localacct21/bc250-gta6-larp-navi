@@ -129,12 +129,17 @@ The runner caches compiled pipelines in `~/.cache/larp/pipelines/`.
 
 - The warm manifest's identity includes the `larp.exe` hash, translation-affecting `LARP_*` switches, and the settings that change translated shaders.
 - Any change to those invalidates the manifest. Old blobs remain on disk but are not reused by the new identity; the layer writes a new manifest after rebuilding.
-- On my final cold build after changing the exe + env:
-  - 88,528 pipelines were queued.
-  - 6 preload workers compiled them in the background (no hold at the menu).
-  - The queue hit `0 being made` ~21 hours later on Dec 25–26, 2026 (most of it at the account picker).
-  - The warm cache was ~2.1 GB in `blobs-485cd3188941c1c8/`; the new manifest was `warm-manifest-v1.bin` (~2.8 MB).
+- Measured cold-build timings (v17.3, local UTC-5):
+  - Final cache: 65,247 blobs (~2.07 GB) in `blobs-485cd3188941c1c8/`; `warm-manifest-v1.bin` ~2.8 MB.
+  - Blob mtimes show active writes on only 64 distinct minutes across Dec 24–26, 2026:
+    - Dec 24 20:34–20:50: ~2,859 blobs (~16 min)
+    - Dec 24 20:57–21:24: ~55,036 blobs (~27 min), including the main burst after the hot-path patch; the whole Dec 24 session spans ~50 minutes.
+    - Dec 25 09:40–09:50: ~6,820 blobs (~11 min)
+    - Dec 25 10:21–13:19 and Dec 26 11:21–11:23: a few hundred sparse top-ups.
+  - So the actual cold build cost **~1–1.75 hours of active compilation** (about 62 minutes of active windows with gaps ≤5 min; ~105 minutes if counting all session spans including idle gaps). This is the number to plan around, not 21 hours.
+  - The 21.32-hour `play.log` from the final Dec 25 19:04 UTC → Dec 26 16:23 UTC run was **not** compilation. At 19:04:41 it listed 88,528 pipelines, drained 76,798 → `0 being made` by 19:05:12 (~31 seconds) using blobs already on disk, then sat at the account picker at 60 fps until the ~3-minute world test at the end. Most of that log span was idle menu time.
   - World-load pipelines finished a few minutes after entering the world (the previous baseline run's world queue was ~22.7k and took ~8 minutes).
+- Isolated v17.4 cold-cache test (Dec 27 23:27 UTC, patched `larp.exe`, same 6 preload workers): in the first ~6 minutes ~2,800 pipeline blobs were written and the menu queue fell 59,183 → 57,751 (~250 pipelines/min, ~500 blobs/min). At those early rates the ~59k menu queue projects to roughly **2–4 hours** of active compilation, still far below the old 21-hour misreading; the test is ongoing. v17.4 remains under evaluation; v17.3 stays the known-good rollback.
 
 Once warm, launch with the exact same `linux.env`, patched exe, and `settings.ini`; don't touch env vars unless you're ready to wait through another rebuild.
 

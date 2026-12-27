@@ -18,7 +18,7 @@ Tested on Bazzite 44, kernel `7.2.9-ogc3.1.fc44.x86_64`, RADV `GFX1013`, 16 logi
 
 The untuned game was CPU-side bound on the BC-250 (GPU only ~33–61% busy, 0.0 ms/frame waiting for the GPU). After tuning, the GPU actually gets used — ~82–93% busy in the world, ~36% at the menu — and presented frame rate roughly doubles. The biggest wins are the RDNA1 FastMesh/async profile, lower title graphics settings, and 2x FSR frame generation.
 
-> **Heads-up:** changing the patched `larp.exe` or any `LARP_*` setting cached in the pipeline manifest invalidates the warm shader/pipeline cache. My first build after the final settings change compiled **~88,500 pipelines** and took roughly **21 hours** unattended on this box. Subsequent launches with the exact same config are fast. Do not change settings casually once you start the warm-up.
+> **Heads-up:** changing the patched `larp.exe` or any `LARP_*` setting cached in the pipeline manifest invalidates the warm shader/pipeline cache. My final v17.3 cache has 65,247 blobs (~2.1 GB) built across Dec 24–26, 2026. Measured from blob timestamps, actual active pipeline writing totaled only **~1–1.75 hours** (the main ~58k blobs were written in ~50 minutes on Dec 24; ~6.8k more in a ~11-minute session on Dec 25 plus small top-ups). A separate 21.3-hour `play.log` span was almost entirely the title idling at the account picker after the queue had already drained from warm blobs. Plan on roughly **1–2.5 hours of active compilation** for a cold rebuild on this box, not 21 hours; subsequent launches with the exact same config are fast. Do not change settings casually once you start the warm-up.
 
 ## Requirements
 
@@ -150,7 +150,7 @@ Wait for pipelines to finish compiling. Check progress with:
 grep -E 'being made|0 being made' ~/.local/share/larp/play.log | tail
 ```
 
-The menu/account-picker alone took most of the ~21 hours because the cache was rebuilt cold; once `0 being made` appears, load into the world. World-load pipelines compile in a few minutes once the warm cache exists. Close the window normally when done; the log should end with `[larp exited with code 0]`.
+The cold-cache build is roughly 1–2 hours of active compilation at this worker count, not a day: on this box the 65k written blobs took ~50 minutes on Dec 24 and ~11 minutes on Dec 25. Once `0 being made` appears, load into the world. Note that an already-populated cache can drain the whole queue in seconds and then sit at the account picker for hours; don't mistake that idle menu time for compilation. World-load pipelines compile in a few minutes once the warm cache exists. Close the window normally when done; the log should end with `[larp exited with code 0]`.
 
 ## Why this configuration
 
@@ -164,7 +164,7 @@ The menu/account-picker alone took most of the ~21 hours because the cache was r
 
 - **Don't set `LARP_VIEW_HEAP=uncapped`.** On this build it shifts hard-coded shader-replacement slots; lighting and RT shadows render black. The benign startup warning about `host view heap: title slots past 606782` / `descriptor capacity is insufficient` was present on working runs and did not block rendering.
 - **Cache identity is strict.** The manifest hashes the exe hash plus the translation-affecting `LARP_*` switches. Editing `linux.env`, re-patching either `larp.exe` or the title, or changing settings that affect translated shaders makes the old cache unused and writes a new manifest after a full rebuild. Note that changing the title exe also changes its build hash (and therefore requires the hash-string update in `larp.exe`).
-- **Menu compile vs world compile.** The initial 83k–88k pipeline queue is mostly menu/account-picker shaders; with `LARP_PRELOAD_THREADS=6` it compiles in the background thanks to `LARP_PIPELINE_NO_HOLD=1`. World load adds a queue that completes in a few minutes with a warm cache. Expect a multi-hour cold build on BC-250 and leave it running.
+- **Menu compile vs world compile.** The initial 83k–88k pipeline queue is mostly menu/account-picker shaders; with `LARP_PRELOAD_THREADS=6` it compiles in the background thanks to `LARP_PIPELINE_NO_HOLD=1`. Measured cold-cache compile time on this box was ~1–1.75 hours of active blob writing (main ~50-minute build on Dec 24 plus a ~11-minute top-up on Dec 25). A 21.3-hour log span was idle account-picker time *after* the queue had already drained from cached blobs (88,528 listed → 0 being made in ~31 seconds). An isolated v17.4 cold test was progressing at ~250–500 pipeline blobs/min with the same 6 workers in its first minutes, extrapolating to roughly 2–4 hours for a cold rebuild (test in progress). World load adds a queue that completes in a few minutes with a warm cache.
 - **RAM/swap:** first world load touched ~14 GiB RAM and several GiB swap, with temporary multi-second stalls; it recovered and settled around 7 GB process RSS afterwards.
 - **Close cleanly:** close the game window rather than killing processes. For unattended runs, `kill -TERM <larp.exe pid>` works, but don't use `xdotool` or forced input injection on Wayland.
 
