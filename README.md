@@ -4,6 +4,12 @@ My working Linux configuration for running **GTA VI (Xbox Series build)** on an 
 
 This repo is just configs, notes, and helper scripts. It contains **no game files, no saves, and no binaries**.
 
+## Screenshots
+
+![GTA VI in-world on Larp-Navi v17.4 RDNA1: 22 fps, 45.5 ms/frame, 4,417 draws/frame](screenshots/v17.4-world.png)
+
+*Isolated Larp-Navi v17.4 RDNA1 test on the BC-250: in-world with `0 being made`, ~22–24 fps real (~42–46 ms/frame) and FSR 2x frame generation active.*
+
 ## Results on my BC-250
 
 Tested on Bazzite 44, kernel `7.2.9-ogc3.1.fc44.x86_64`, RADV `GFX1013`, 16 logical CPUs (8c/16t), ~14 GiB usable RAM.
