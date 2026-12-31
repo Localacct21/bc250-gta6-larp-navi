@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Grand Theft Auto VI (PS5 - Kyty)
-Comment=Launch GTA VI (PPSA38500) with KytyPS5-Native MastaG + AMPR overflow fix
-Exec=env KYTY_AMPR_CMDBUF_OVERFLOW=1 "/home/YOUR_USER/Applications/KytyPS5-Native-MastaG-x86_64.AppImage" "/home/YOUR_USER/Games/PS5/GTAVI"
+Comment=Free RAM, then launch GTA VI (PPSA38500) with KytyPS5-Native MastaG
+Exec=/home/YOUR_USER/.local/bin/kyty-gta6-launch
 Icon=kytyps5-native-appimage
 Categories=Game;Emulator;
 Terminal=false

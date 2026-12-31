@@ -51,10 +51,14 @@ scripts/
   patch-larp.sh           -> verify + byte-patch bin/larp.exe for hot-path env lookups
   patch-title-jobpool.sh  -> enlarge the title's frame-batch job pool (3 -> 12) and update larp.exe's build hashes
   kyty-gta6.sh            -> launch the PS5 version with KytyPS5-Native (MastaG) + AMPR overflow fix
+  bc250-free-ram          -> close heavy apps and drop caches before launch
+  bc250-drop-caches.root  -> install as /usr/local/sbin/bc250-drop-caches (sync + drop_caches + compact_memory)
 docs/
   notes.md                -> why each piece exists, cache behavior, caveats
   kyty-ps5.md             -> PS5 version via KytyPS5-Native: requirements, fixes, commands, caveats
 ```
+
+`config/bc250-drop-caches.sudoers` is the matching NOPASSWD rule for that helper.
 
 ## Setup
 

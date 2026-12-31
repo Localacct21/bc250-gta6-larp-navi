@@ -114,6 +114,32 @@ echo 'KYTY_AMPR_CMDBUF_OVERFLOW=1' > ~/.config/KytyPS5-Native/env/PPSA38500
 
 Without that file, launching from the launcher misses the variable and hits the same AMPR overflow crash again after ~3 minutes.
 
+## Pre-launch RAM cleanup
+
+GTA VI pushes the 16 GB shared pool hard, so the launcher script frees memory first (`scripts/bc250-free-ram`):
+
+1. Closes heavy user apps that are not needed while playing: Chrome, Firefox, qBittorrent, Discord, Spotify, and the MastaG launcher window.
+2. Runs a tiny root helper to `sync`, write `3` to `/proc/sys/vm/drop_caches`, and compact memory.
+3. Then starts Kyty with `KYTY_AMPR_CMDBUF_OVERFLOW=1`.
+
+Install the root helper once (so launches need no password prompt):
+
+```bash
+sudo install -m 0755 -o root -g root scripts/bc250-drop-caches.root /usr/local/sbin/bc250-drop-caches
+sudo install -m 0440 config/bc250-drop-caches.sudoers /etc/sudoers.d/bc250-drop-caches  # edit USER first
+```
+
+Then install the user scripts and desktop shortcut:
+
+```bash
+install -m 0755 scripts/bc250-free-ram scripts/kyty-gta6.sh ~/.local/bin/
+# edit config/kyty-gta6.desktop for your user and copy it to ~/Desktop
+```
+
+Measured on this box: 4.6 GiB used / 8.9 GiB free / 2.2 GiB cache → 3.9 GiB used / 11 GiB free / 579 MiB cache after the cleanup. Use `bash ~/.local/bin/bc250-free-ram` any time to run just the cleanup; the log is `/tmp/kyty-free-ram.log`.
+
+Note: `bc250-drop-caches` only runs those three sysctls as root, and the sudoers rule allows exactly that command without a password.
+
 ## What was observed
 
 - MastaG nightly matched the `PPSA38500 01.003.001` profile and ran for 6+ minutes including the intro/prison scene without the AMPR command-buffer crash.

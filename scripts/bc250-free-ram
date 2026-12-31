@@ -1,0 +1,29 @@
+#!/bin/bash
+# Free RAM before launching GTA VI (PS5) with KytyPS5-Native.
+# Closes common heavy apps and drops page/dentry/inode caches via the
+# passwordless helper /usr/local/sbin/bc250-drop-caches.
+set -u
+LOG=/tmp/kyty-free-ram.log
+{
+  echo "=== $(date -Is) before ==="
+  free -h
+  # heavy user apps that are not needed while playing
+  for app in com.google.Chrome org.mozilla.firefox org.qbittorrent.qBittorrent com.discordapp.Discord com.spotify.Client; do
+    flatpak kill "$app" 2>/dev/null && echo "closed flatpak $app"
+  done
+  pkill -x qbittorrent 2>/dev/null && echo "closed qbittorrent"
+  pkill -x firefox 2>/dev/null && echo "closed firefox"
+  pkill -x chrome 2>/dev/null && echo "closed chrome"
+  # optional: close the MastaG launcher window if it is not our parent
+  if [ "${KEEP_LAUNCHER:-0}" != 1 ]; then
+    pkill -x kyty_launcher 2>/dev/null && echo "closed kyty_launcher"
+  fi
+  sleep 1
+  if sudo -n /usr/local/sbin/bc250-drop-caches 2>/dev/null; then
+    echo "dropped caches + compacted memory"
+  else
+    echo "warning: /usr/local/sbin/bc250-drop-caches not available (caches not dropped)" >&2
+  fi
+  echo "=== $(date -Is) after ==="
+  free -h
+} >> "$LOG" 2>&1

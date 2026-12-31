@@ -1,0 +1,4 @@
+# Allow the desktop user to drop Linux caches for game launches without a password prompt.
+# Install: sudo install -m 0440 config/bc250-drop-caches.sudoers /etc/sudoers.d/bc250-drop-caches
+# Replace USER with your username; also install /usr/local/sbin/bc250-drop-caches (see docs/kyty-ps5.md).
+USER ALL=(root) NOPASSWD: /usr/local/sbin/bc250-drop-caches
