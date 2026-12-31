@@ -105,6 +105,15 @@ KYTY_AMPR_CMDBUF_OVERFLOW=1 \
 
 `scripts/kyty-gta6.sh` wraps this with `GAME` / `KYTY_APPIMAGE` overrides.
 
+To make the launcher's own Play button use the fix too, put it in the per-title env file (`kytyps5-run.sh` reads it on every launch):
+
+```bash
+mkdir -p ~/.config/KytyPS5-Native/env
+echo 'KYTY_AMPR_CMDBUF_OVERFLOW=1' > ~/.config/KytyPS5-Native/env/PPSA38500
+```
+
+Without that file, launching from the launcher misses the variable and hits the same AMPR overflow crash again after ~3 minutes.
+
 ## What was observed
 
 - MastaG nightly matched the `PPSA38500 01.003.001` profile and ran for 6+ minutes including the intro/prison scene without the AMPR command-buffer crash.
