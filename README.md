@@ -4,6 +4,11 @@ My working Linux configuration for running **GTA VI (Xbox Series build)** on an 
 
 This repo is just configs, notes, and helper scripts. It contains **no game files, no saves, and no binaries**.
 
+## Second route: PS5 version via KytyPS5-Native
+
+There is now a second, separate setup for the **PS5 version** (`PPSA38500 01.003.001`) on the same BC-250, using **KytyPS5-Native (MastaG nightly)** natively instead of Larp-Navi/Wine:
+[`docs/kyty-ps5.md`](docs/kyty-ps5.md). It uses the same boot arguments, a SELinux-safe `kyty-lodhw` helper install, an extracted game folder on NVMe, and `KYTY_AMPR_CMDBUF_OVERFLOW=1` to avoid the AMPR command-buffer crash. `scripts/kyty-gta6.sh` is the launcher wrapper.
+
 ## Screenshots
 
 ![GTA VI in-world on Larp-Navi v17.4 RDNA1: 22 fps, 45.5 ms/frame, 4,417 draws/frame](screenshots/v17.4-world.png)
@@ -41,11 +46,14 @@ The untuned game was CPU-side bound on the BC-250 (GPU only ~33–61% busy, 0.0 
 config/
   linux.env               -> copy to ~/.config/larp/linux.env, edit the two paths
   settings.ini            -> copy to ~/.local/share/larp/data/7952987A/settings.ini
+  kyty-gta6.desktop       -> example desktop shortcut for the PS5/Kyty route
 scripts/
   patch-larp.sh           -> verify + byte-patch bin/larp.exe for hot-path env lookups
   patch-title-jobpool.sh  -> enlarge the title's frame-batch job pool (3 -> 12) and update larp.exe's build hashes
+  kyty-gta6.sh            -> launch the PS5 version with KytyPS5-Native (MastaG) + AMPR overflow fix
 docs/
   notes.md                -> why each piece exists, cache behavior, caveats
+  kyty-ps5.md             -> PS5 version via KytyPS5-Native: requirements, fixes, commands, caveats
 ```
 
 ## Setup
